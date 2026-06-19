@@ -1,16 +1,19 @@
 /**
  * Unit tests for calculator.js
  *
- * Covers all four basic operations:
+ * Covers all operations:
  *   - Addition
  *   - Subtraction
  *   - Multiplication
  *   - Division (including division by zero edge case)
+ *   - Modulo (including modulo by zero edge case)
+ *   - Power / Exponentiation
+ *   - Square Root (including negative number edge case)
  *
- * Example operations from image: 2+3, 10-4, 45*2, 20/5
+ * Example operations from image: 2+3, 10-4, 45*2, 20/5, 5%2, 2^3, √16
  */
 
-const { add, subtract, multiply, divide } = require('../calculator');
+const { add, subtract, multiply, divide, modulo, power, squareRoot } = require('../calculator');
 
 // --- Addition ---
 describe('add', () => {
@@ -61,5 +64,50 @@ describe('divide', () => {
   });
   test('throws an error when dividing zero by zero', () => {
     expect(() => divide(0, 0)).toThrow('Division by zero');
+  });
+});
+
+// --- Modulo ---
+describe('modulo', () => {
+  test('5 % 2 = 1 (from image)', () => expect(modulo(5, 2)).toBe(1));
+  test('returns zero when evenly divisible', () => expect(modulo(10, 5)).toBe(0));
+  test('works with larger divisor', () => expect(modulo(3, 7)).toBe(3));
+  test('works with negative dividend', () => expect(modulo(-7, 3)).toBe(-1));
+  test('works with negative divisor', () => expect(modulo(7, -3)).toBe(1));
+  test('returns zero when dividend is zero', () => expect(modulo(0, 5)).toBe(0));
+
+  // Edge case: modulo by zero
+  test('throws an error when modulo by zero', () => {
+    expect(() => modulo(10, 0)).toThrow('Modulo by zero');
+  });
+});
+
+// --- Power ---
+describe('power', () => {
+  test('2 ^ 3 = 8 (from image)', () => expect(power(2, 3)).toBe(8));
+  test('raises a number to the power of 0 (always 1)', () => expect(power(5, 0)).toBe(1));
+  test('raises a number to the power of 1 (identity)', () => expect(power(9, 1)).toBe(9));
+  test('raises a number to a negative exponent', () => expect(power(2, -1)).toBeCloseTo(0.5));
+  test('raises a negative base to an even exponent', () => expect(power(-3, 2)).toBe(9));
+  test('raises a negative base to an odd exponent', () => expect(power(-2, 3)).toBe(-8));
+  test('raises 0 to a positive exponent', () => expect(power(0, 5)).toBe(0));
+  test('raises a decimal base', () => expect(power(2.5, 2)).toBeCloseTo(6.25));
+});
+
+// --- Square Root ---
+describe('squareRoot', () => {
+  test('√16 = 4 (from image)', () => expect(squareRoot(16)).toBe(4));
+  test('√9 = 3', () => expect(squareRoot(9)).toBe(3));
+  test('√0 = 0', () => expect(squareRoot(0)).toBe(0));
+  test('√1 = 1', () => expect(squareRoot(1)).toBe(1));
+  test('√2 returns an irrational result', () => expect(squareRoot(2)).toBeCloseTo(1.414));
+  test('√0.25 = 0.5', () => expect(squareRoot(0.25)).toBeCloseTo(0.5));
+
+  // Edge case: square root of a negative number
+  test('throws an error for negative input', () => {
+    expect(() => squareRoot(-1)).toThrow('Square root of negative number');
+  });
+  test('throws an error for any negative number', () => {
+    expect(() => squareRoot(-100)).toThrow('Square root of negative number');
   });
 });
